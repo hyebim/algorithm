@@ -2,54 +2,58 @@ import java.util.*;
 class Solution {
     public int[] solution(int[] fees, String[] records) {
         int[] answer = {};
-        HashMap<String, Integer> inMap = new HashMap<>();     // 최근 입차시간
-        HashMap<String, Integer> totalMap = new HashMap<>();  // 누적 주차시간
+        
+        String[][] record = new String[records.length][3];
         for(int i = 0; i < records.length; i++) {
-        	String[] split = records[i].split(" ");
-        	String[] split2 = split[0].split(":");
-        	int min =  Integer.parseInt(split2[0]) * 60 + Integer.parseInt(split2[1]);
+            record[i] = records[i].split(" ");
+        }
+        
+        HashMap<String, Integer> map = new HashMap<>();
+        HashMap<String, Integer> total = new HashMap<>();
+        for(int i = 0; i < records.length; i++) {
+            String car = record[i][1];
+            String[] time = record[i][0].split(":");
+            int minutes = Integer.parseInt(time[0])*60 + Integer.parseInt(time[1]);
+            
+            if(record[i][2].equals("IN")) {
+                map.put(car, minutes);
+            } else if(record[i][2].equals("OUT")) {
+                int parked = minutes - map.get(car);
+                total.put(car, total.getOrDefault(car, 0) + parked);
+                map.remove(car);
+            }         
+        }
+        
+        int end = 23 * 60 + 59;
+        for(String key : map.keySet()) {
+            int parked = end - map.get(key);
+            total.put(key, total.getOrDefault(key, 0) + parked);
+        }
+        
+        
+        for(String key : total.keySet()) {
+            if(total.get(key) <= fees[0]) {
+                total.put(key, fees[1]);
+            } else {
+                int add = total.get(key) - fees[0];
+                total.put(key, fees[1] + (int)Math.ceil((double)add / fees[2]) * fees[3]);
+            }
+        }
 
-        	if(split[2].equals("IN")) {
-        		inMap.put(split[1], min);
-        	} else if(split[2].equals("OUT")) {
-        		totalMap.put(split[1], totalMap.getOrDefault(split[1], 0) + min-inMap.get(split[1]));
-        		inMap.remove(split[1]);
-        	} 
-        
+        String[][] ans = new String[total.size()][2];    
+        int num = 0;
+        for(String key : total.keySet()) {
+            ans[num][0] = key;
+            ans[num][1] = Integer.toString(total.get(key));
+            num++;
         }
         
-        for(String key : inMap.keySet()) {
-        	if(inMap.get(key)!=null) {
-        		totalMap.put(key, totalMap.getOrDefault(key, 0)+1439-inMap.get(key));
-        	}
+        Arrays.sort(ans, (a, b) -> a[0].compareTo(b[0]));
+        answer = new int[total.size()];
+        for(int i = 0; i < total.size(); i++) {
+            answer[i] = Integer.parseInt(ans[i][1]);
         }
         
-        for(String key : totalMap.keySet()) {
-        	if(totalMap.get(key) > fees[0]) {
-        		int num = (totalMap.get(key)-fees[0])/fees[2];
-        		if((totalMap.get(key)-fees[0])%fees[2]!=0) {
-        			num++;
-        		}
-        		int fee = fees[1] + num * fees[3];
-        		totalMap.put(key, fee);
-        	} else totalMap.put(key, fees[1]);
-        }
-       
-        answer = new int[totalMap.size()];
-        int i = 0;
-        for(String key : totalMap.keySet()) {
-        	answer[i] = Integer.parseInt(key);
-        	i++;
-        }
-        
-        Arrays.sort(answer);
-        for(int j = 0; j < answer.length; j++) {
-        	for(String key : totalMap.keySet()) {
-        		if(answer[j]==Integer.parseInt(key)) {
-        			answer[j] = totalMap.get(key);
-        		}
-        	}
-        }
         return answer;
     }
 }
