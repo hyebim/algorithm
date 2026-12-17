@@ -3,27 +3,30 @@ class Solution {
     boolean solution(String s) {
         boolean answer = true;
 
+        char[] ch = s.toCharArray();
         Stack<Character> stack = new Stack<>();
         
-        // 처음에 먼저 스택을 채워
-        if(s.charAt(0) == '(') {
-    		stack.push(s.charAt(0));
-    	} else answer = false;
+        if(ch[0] == ')') return false;
+        else if(ch[0] == '(') stack.push(ch[0]);
         
-        for(int i = 1; i < s.length(); i++) {
-    		char ch = s.charAt(i);
-    		
-        	if(ch == '(') {
-        		stack.push(ch);
-        	} else if(ch == ')') {
-        		if(!stack.isEmpty()&&stack.peek() == '(') {
-        			stack.pop();
-        		}
-        	}
-        	
+        int i = 1;
+        while(i < ch.length) {
+            stack.push(ch[i]);
+            if(ch[i] == ')') {
+                if(stack.size() >= 2 && stack.get(stack.size() - 2) == '(') {
+                    stack.pop();
+                    stack.pop();
+                } else {
+                    return false;
+                }
+            }
+            
+            i++;
         }
         
-        if(!stack.isEmpty()) answer = false;
+        if(!stack.isEmpty()) {
+            return false;
+        }
 
         return answer;
     }
