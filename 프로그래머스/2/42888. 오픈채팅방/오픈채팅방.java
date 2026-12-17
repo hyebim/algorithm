@@ -26,9 +26,6 @@ class Solution {
         // }
         
         answer = new String[cnt];
-        for(int i = 0; i < cnt; i++) {
-            answer[i] = "";
-        }
         
         int idx = 0;
         for(int i = 0; i < record.length; i++) {
@@ -37,9 +34,9 @@ class Solution {
             String id = split[1];
             
             if(str.equals("Enter")) {
-                answer[idx++] += map.get(id) + "님이 들어왔습니다.";
+                answer[idx++] = map.get(id) + "님이 들어왔습니다.";
             } else if(str.equals("Leave")) {
-                answer[idx++] += map.get(id) + "님이 나갔습니다.";
+                answer[idx++] = map.get(id) + "님이 나갔습니다.";
             }
         }
         
