@@ -31,11 +31,14 @@ class Solution {
             String key2 = split[1]; // 신고당한애
             // map.put(key, map.getOrDefault(key, 0)+1);
             
-            for(String u : user) {
-                if(key2.equals(u)) {
-                    map1.put(key1, map1.getOrDefault(key1, 0)+1);
-                }
+            if(user.contains(key2)) {
+                map1.put(key1, map1.getOrDefault(key1, 0)+1);
             }
+            // for(String u : user) {
+            //     if(key2.equals(u)) {
+            //         map1.put(key1, map1.getOrDefault(key1, 0)+1);
+            //     }
+            // }
             
         }
         
